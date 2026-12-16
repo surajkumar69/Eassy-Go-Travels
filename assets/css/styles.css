@@ -1171,6 +1171,124 @@ textarea {
   justify-content: center;
 }
 
+/* ---------- Package Itinerary Modal ---------- */
+.itinerary-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgba(8, 15, 35, 0.82);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem;
+}
+
+.itinerary-modal.open {
+  display: flex;
+}
+
+.itinerary-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  max-height: 88dvh;
+  background: #ffffff;
+  color: var(--ink-900);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+
+.itinerary-modal-head {
+  background: linear-gradient(120deg, var(--royal-950), var(--royal-800));
+  color: #ffffff;
+  padding: 1.25rem 3.25rem 1.25rem 1.25rem;
+  position: relative;
+}
+
+.itinerary-modal-head h3 {
+  margin: 0.3rem 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  line-height: 1.25;
+}
+
+.itinerary-modal-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.itinerary-day-card {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--royal-800);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+
+.itinerary-day-badge {
+  display: inline-block;
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--sky-100);
+  color: var(--royal-900);
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.itinerary-day-card h4 {
+  margin: 0 0 0.3rem;
+  font-size: 0.98rem;
+  color: var(--ink-900);
+}
+
+.itinerary-day-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-600);
+  line-height: 1.6;
+}
+
+.itinerary-notes-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  font-size: 0.84rem;
+  color: #78350f;
+}
+
+.itinerary-notes-box strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.itinerary-notes-box ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.itinerary-modal-foot {
+  padding: 0.95rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: #f8fafc;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 /* ---------- Contact Section ---------- */
 .contact-grid {
   display: grid;

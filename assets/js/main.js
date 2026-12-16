@@ -305,6 +305,7 @@
           const highlightsHtml = pkg.highlights
             .map((h) => `<li>${iconSvg("check")}<span>${escapeHtml(h)}</span></li>`)
             .join("");
+          const hasItinerary = Array.isArray(pkg.fullItinerary) && pkg.fullItinerary.length > 0;
 
           return `
             <article class="card">
@@ -321,7 +322,12 @@
                 <p class="card-desc">${escapeHtml(pkg.shortItinerary)}</p>
                 <ul class="highlights-list">${highlightsHtml}</ul>
                 <div class="card-actions">
-                  <a href="${waUrl(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm" style="width: 100%;">
+                  ${
+                    hasItinerary
+                      ? `<button type="button" class="btn btn-outline-royal btn-sm view-itinerary-btn" data-pkg-id="${escapeHtml(pkg.id)}">View Itinerary</button>`
+                      : ""
+                  }
+                  <a href="${waUrl(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
                     ${iconSvg("whatsapp")} Enquire on WhatsApp
                   </a>
                 </div>
@@ -330,6 +336,97 @@
           `;
         })
         .join("");
+
+      grid.querySelectorAll(".view-itinerary-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pkgId = btn.getAttribute("data-pkg-id");
+          const pkg = data.packages.find((p) => p.id === pkgId);
+          if (pkg) openItineraryModal(pkg);
+        });
+      });
+    }
+
+    function ensureItineraryModal() {
+      let modal = document.getElementById("itinerary-modal");
+      if (modal) return modal;
+      modal = document.createElement("div");
+      modal.id = "itinerary-modal";
+      modal.className = "itinerary-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-hidden", "true");
+      modal.innerHTML = `
+        <div class="itinerary-modal-card">
+          <div class="itinerary-modal-head">
+            <span id="itinerary-modal-meta" style="font-size:0.78rem;font-weight:700;color:#bae6fd;text-transform:uppercase;letter-spacing:0.06em;"></span>
+            <h3 id="itinerary-modal-title"></h3>
+            <span id="itinerary-modal-sub" style="font-size:0.86rem;color:#e0f2fe;"></span>
+            <button type="button" id="itinerary-modal-close" class="lightbox-close" aria-label="Close itinerary modal">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <div id="itinerary-modal-body" class="itinerary-modal-body"></div>
+          <div class="itinerary-modal-foot">
+            <span class="price-badge" id="itinerary-modal-price">Contact for Price</span>
+            <a id="itinerary-modal-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">
+              ${iconSvg("whatsapp")} Enquire This Package on WhatsApp
+            </a>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const close = () => {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      };
+      modal.querySelector("#itinerary-modal-close").addEventListener("click", close);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+      return modal;
+    }
+
+    function openItineraryModal(pkg) {
+      const modal = ensureItineraryModal();
+      modal.querySelector("#itinerary-modal-meta").textContent = `${pkg.category} · ${pkg.duration}`;
+      modal.querySelector("#itinerary-modal-title").textContent = pkg.title;
+      modal.querySelector("#itinerary-modal-sub").textContent = pkg.destinationName;
+      modal.querySelector("#itinerary-modal-price").textContent = pkg.priceLabel || "Contact for Price";
+
+      const waMsg = `Hello EASSY GO TRAVELS, I am interested in the "${pkg.title}" (${pkg.duration}) package. Please share pricing and booking details.`;
+      modal.querySelector("#itinerary-modal-wa").href = waUrl(waMsg);
+
+      const daysHtml = (pkg.fullItinerary || [])
+        .map(
+          (step) => `
+            <div class="itinerary-day-card">
+              <span class="itinerary-day-badge">${escapeHtml(step.day)}</span>
+              <h4>${escapeHtml(step.title)}</h4>
+              <p>${escapeHtml(step.description)}</p>
+            </div>
+          `
+        )
+        .join("");
+
+      const notesHtml =
+        Array.isArray(pkg.itineraryNotes) && pkg.itineraryNotes.length > 0
+          ? `
+            <div class="itinerary-notes-box">
+              <strong>Important Notes &amp; Exclusions</strong>
+              <ul>
+                ${pkg.itineraryNotes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}
+              </ul>
+            </div>
+          `
+          : "";
+
+      modal.querySelector("#itinerary-modal-body").innerHTML = daysHtml + notesHtml;
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
     }
 
     filterBtns.forEach((btn) => {

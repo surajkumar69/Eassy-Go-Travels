@@ -48,11 +48,26 @@
     return map[name] || map.globe;
   }
 
-  /* ---------- Mobile Menu ---------- */
+  /* ---------- Sticky Header & Mobile Menu ---------- */
   function initMobileNav() {
+    const header = document.querySelector(".site-header");
     const toggleBtn = document.getElementById("mobile-menu-toggle");
     const drawer = document.getElementById("mobile-drawer");
+
+    if (header) {
+      const updateScrolled = () => {
+        header.classList.toggle("scrolled", window.scrollY > 10);
+      };
+      updateScrolled();
+      window.addEventListener("scroll", updateScrolled, { passive: true });
+    }
+
     if (!toggleBtn || !drawer) return;
+
+    const closeDrawer = () => {
+      drawer.classList.remove("open");
+      toggleBtn.setAttribute("aria-expanded", "false");
+    };
 
     toggleBtn.addEventListener("click", () => {
       const isOpen = drawer.classList.toggle("open");
@@ -60,10 +75,19 @@
     });
 
     drawer.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        drawer.classList.remove("open");
-        toggleBtn.setAttribute("aria-expanded", "false");
-      });
+      link.addEventListener("click", closeDrawer);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (header && !header.contains(e.target)) closeDrawer();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 1024) closeDrawer();
     });
   }
 
